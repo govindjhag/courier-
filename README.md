@@ -173,6 +173,3 @@ read it as the minimal reference implementation.
 - UrbaneBolt's exact request/response field names are unverified placeholders (see warning above).
 - Single-tenant; no multi-region/multi-instance worker coordination beyond what BullMQ/Postgres
   already provide.
-- The in-memory access-token cache in `UrbaneBoltAdapter` is per-process — fine for one API instance
-  + one worker instance; a multi-worker-instance deployment would want the token cached in Redis
-  instead (documented as a known limitation, not implemented).
