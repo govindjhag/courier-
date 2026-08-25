@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Currior — Multi-Courier Integration Platform",
+    "description": "Courier-agnostic REST API. See README.md / DESIGN.md in the repo for architecture details.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "batchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Create order (mock)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ord-1001\",\n  \"courier_partner\": \"mock\",\n  \"pickup_address\": {\"line1\":\"221B Baker St\",\"city\":\"Mumbai\",\"state\":\"MH\",\"pincode\":\"400001\",\"country\":\"IN\"},\n  \"delivery_address\": {\"line1\":\"1600 Amphitheatre Pkwy\",\"city\":\"Delhi\",\"state\":\"DL\",\"pincode\":\"110001\",\"country\":\"IN\"},\n  \"package\": {\"weight_kg\": 1.5, \"description\": \"Books\"},\n  \"payment_mode\": \"PREPAID\",\n  \"customer\": {\"name\":\"Jane Doe\",\"phone\":\"9999999999\",\"email\":\"jane@example.com\"}\n}"
+        }
+      }
+    },
+    {
+      "name": "Create order (urbanebolt)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ord-1002\",\n  \"courier_partner\": \"urbanebolt\",\n  \"pickup_address\": {\"line1\":\"221B Baker St\",\"city\":\"Mumbai\",\"state\":\"MH\",\"pincode\":\"400001\",\"country\":\"IN\"},\n  \"delivery_address\": {\"line1\":\"1600 Amphitheatre Pkwy\",\"city\":\"Delhi\",\"state\":\"DL\",\"pincode\":\"110001\",\"country\":\"IN\"},\n  \"package\": {\"weight_kg\": 2.0},\n  \"payment_mode\": \"COD\",\n  \"cod_amount\": 500,\n  \"customer\": {\"name\":\"John Smith\",\"phone\":\"8888888888\"}\n}"
+        }
+      }
+    },
+    {
+      "name": "Track order",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/orders/ord-1001/track" }
+    },
+    {
+      "name": "Cancel order",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/orders/ord-1001/cancel" }
+    },
+    {
+      "name": "Bulk create orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body && body.data && body.data.batch_id) {",
+              "  pm.collectionVariables.set('batchId', body.data.batch_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders/bulk",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    {\n      \"order_id\": \"bulk-1\",\n      \"courier_partner\": \"mock\",\n      \"pickup_address\": {\"line1\":\"1 Pickup St\",\"city\":\"Mumbai\",\"state\":\"MH\",\"pincode\":\"400001\",\"country\":\"IN\"},\n      \"delivery_address\": {\"line1\":\"1 Drop St\",\"city\":\"Delhi\",\"state\":\"DL\",\"pincode\":\"110001\",\"country\":\"IN\"},\n      \"package\": {\"weight_kg\": 1.5},\n      \"payment_mode\": \"PREPAID\",\n      \"customer\": {\"name\":\"Jane Doe\",\"phone\":\"9999999999\"}\n    },\n    {\n      \"order_id\": \"bulk-2\",\n      \"courier_partner\": \"urbanebolt\",\n      \"pickup_address\": {\"line1\":\"1 Pickup St\",\"city\":\"Mumbai\",\"state\":\"MH\",\"pincode\":\"400001\",\"country\":\"IN\"},\n      \"delivery_address\": {\"line1\":\"1 Drop St\",\"city\":\"Delhi\",\"state\":\"DL\",\"pincode\":\"110001\",\"country\":\"IN\"},\n      \"package\": {\"weight_kg\": 1.0},\n      \"payment_mode\": \"PREPAID\",\n      \"customer\": {\"name\":\"John Smith\",\"phone\":\"8888888888\"}\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Get batch status",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/orders/bulk/{{batchId}}" }
+    },
+    {
+      "name": "Error — unknown courier",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"bad-1\",\n  \"courier_partner\": \"dhl\",\n  \"pickup_address\": {\"line1\":\"x\",\"city\":\"x\",\"state\":\"x\",\"pincode\":\"x\",\"country\":\"x\"},\n  \"delivery_address\": {\"line1\":\"x\",\"city\":\"x\",\"state\":\"x\",\"pincode\":\"x\",\"country\":\"x\"},\n  \"package\": {\"weight_kg\": 1},\n  \"payment_mode\": \"PREPAID\",\n  \"customer\": {\"name\":\"x\",\"phone\":\"x\"}\n}"
+        }
+      }
+    },
+    {
+      "name": "Error — validation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"bad-2\"\n}" }
+      }
+    },
+    {
+      "name": "Error — order not found",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/orders/does-not-exist/track" }
+    }
+  ]
+}
